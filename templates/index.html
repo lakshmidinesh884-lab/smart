@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lakshmi — Smart Delivery Prediction Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body data-initial-page="{{ initial_page }}">
+  <div class="app-shell">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Left-Side Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Lakshmi</div>
+            <div class="brand-sub">Smart Delivery AI</div>
+          </div>
+        </div>
+
+        <div class="nav-section-label">Platform</div>
+        <nav class="nav-list" aria-label="Primary Navigation">
+          <button class="nav-btn {% if initial_page == 'home' %}active{% endif %}" data-page="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            <span>Home</span>
+          </button>
+          <button class="nav-btn {% if initial_page == 'dashboard' %}active{% endif %}" data-page="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-btn {% if initial_page == 'orders' %}active{% endif %}" data-page="orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7.3L12 12l8.7-4.7"/><path d="M12 22V12"/></svg>
+            <span>Orders</span>
+            <span class="nav-badge" id="sidebarOrdersCount">18</span>
+          </button>
+          <button class="nav-btn {% if initial_page == 'analytics' %}active{% endif %}" data-page="analytics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-7"/></svg>
+            <span>Analytics</span>
+          </button>
+          <button class="nav-btn {% if initial_page == 'prediction' %}active{% endif %}" data-page="prediction">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span>Prediction</span>
+            <span class="nav-badge">AI</span>
+          </button>
+          <button class="nav-btn {% if initial_page == 'settings' %}active{% endif %}" data-page="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Dedicated Bottom Section: Separate Tracking Button -->
+      <div class="sidebar-bottom">
+        <a href="/tracking" id="sidebarTrackingBtn" class="tracking-cta-card">
+          <div class="tracking-cta-top">
+            <span class="tracking-live-pill"><span class="pulse-dot"></span> Live GPS</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+          </div>
+          <div class="tracking-cta-title">Shipment Tracking</div>
+          <div class="tracking-cta-desc">Open independent Order ID search, live route map &amp; 5-stage progress.</div>
+          <span class="tracking-cta-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Open Tracking Page
+          </span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="main-wrapper">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="topbar-logo-mini">Lakshmi</div>
+          <div class="breadcrumb-wrap">
+            <h1 id="topbarPageTitle">{{ initial_page|capitalize }}</h1>
+            <div class="breadcrumb-sub" id="topbarPageSub">AI-Powered Smart Delivery &amp; ETA Prediction Suite</div>
+          </div>
+        </div>
+
+        <div class="topbar-search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="globalSearchInput" type="text" class="topbar-search" placeholder="Search Order ID (ORD-1042), customer, or city..." autocomplete="off" />
+          <span class="search-kbd">Ctrl K</span>
+          <div id="globalSearchDropdown" class="search-dropdown"></div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="model-status-chip">
+            <span class="pulse-dot"></span>
+            ETA Model v2.4 • 96.4%
+          </span>
+
+          <div class="popover-wrap">
+            <button id="notifBtn" class="icon-btn" aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="notif-count" id="notifCount">3</span>
+            </button>
+            <div id="notifPopover" class="popover-menu">
+              <div class="popover-header">
+                <span>AI Telemetry Alerts</span>
+                <button class="btn btn-secondary btn-sm" id="markReadBtn">Clear</button>
+              </div>
+              <div id="notifList"></div>
+            </div>
+          </div>
+
+          <div class="popover-wrap">
+            <button id="profileBtn" class="profile-btn">
+              <div class="avatar">LK</div>
+              <div class="profile-meta">
+                <div class="profile-name">Lakshmi K.</div>
+                <div class="profile-role">Data Science Portfolio</div>
+              </div>
+            </button>
+            <div id="profilePopover" class="popover-menu" style="width: 220px;">
+              <div class="popover-header"><span>Workspace Account</span></div>
+              <div class="notif-item">
+                <div class="notif-title">Lakshmi K Workspace</div>
+                <div class="notif-desc">Smart Delivery Prediction AI</div>
+              </div>
+              <div class="notif-item" style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-secondary btn-sm" data-jump="settings">Workspace Settings</button>
+                <a href="/tracking" class="btn btn-primary btn-sm">Launch Tracking Portal</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Pages -->
+      <main class="content-area">
+        <!-- 1. HOME PAGE -->
+        <section id="page-home" class="page-section {% if initial_page == 'home' %}active{% endif %}">
+          <div class="hero-banner">
+            <div>
+              <div class="hero-eyebrow">⚡ Real-Time Logistics ML Pipeline</div>
+              <h2>Predict Every Delivery Window Before Dispatch.</h2>
+              <p>
+                Lakshmi Smart Delivery AI combines gradient-boosted ETA forecasting, live weather &amp; traffic risk scoring,
+                and nearest-neighbor route optimization into a unified SaaS control plane.
+              </p>
+              <div class="hero-actions">
+                <button class="btn-hero-light" data-jump="dashboard">Explore Live Dashboard</button>
+                <button class="btn-hero-ghost" data-jump="prediction">Run AI ETA Predictor</button>
+                <a href="/tracking" class="btn-hero-ghost">Track Order ID →</a>
+              </div>
+            </div>
+            <div class="hero-stats-panel">
+              <div class="hero-stat-box">
+                <div class="hero-stat-val">96.4%</div>
+                <div class="hero-stat-lbl">ETA Accuracy (±1.2h)</div>
+              </div>
+              <div class="hero-stat-box">
+                <div class="hero-stat-val">148.6 km</div>
+                <div class="hero-stat-lbl">Route Distance Saved</div>
+              </div>
+              <div class="hero-stat-box">
+                <div class="hero-stat-val" id="homeActiveCount">11</div>
+                <div class="hero-stat-lbl">Active Shipments</div>
+              </div>
+              <div class="hero-stat-box">
+                <div class="hero-stat-val">0.942</div>
+                <div class="hero-stat-lbl">Model R² Validation</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">🧠 AI Delay Risk Scoring</h3>
+                  <div class="card-subtitle">Multi-feature gradient boosting</div>
+                </div>
+                <span class="badge badge-purple">Live</span>
+              </div>
+              <p style="font-size:13.5px;color:var(--navy-600);line-height:1.6;margin:0 0 14px;">
+                Scores every order across corridor distance, weather severity, peak dispatch windows, and historical carrier SLA variance.
+              </p>
+              <button class="btn btn-secondary btn-sm" data-jump="prediction">Open Prediction Engine →</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">📊 Executive Telemetry</h3>
+                  <div class="card-subtitle">SLA &amp; fleet performance</div>
+                </div>
+                <span class="badge badge-info">Updated</span>
+              </div>
+              <p style="font-size:13.5px;color:var(--navy-600);line-height:1.6;margin:0 0 14px;">
+                Monitor total volume, active dispatches, on-time delivery ratios, and real-time delay hotspots across regional hubs.
+              </p>
+              <button class="btn btn-secondary btn-sm" data-jump="analytics">View Deep Analytics →</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">📍 Dedicated Tracking Portal</h3>
+                  <div class="card-subtitle">Independent customer view</div>
+                </div>
+                <span class="badge badge-success">GPS Ready</span>
+              </div>
+              <p style="font-size:13.5px;color:var(--navy-600);line-height:1.6;margin:0 0 14px;">
+                Search any Order ID to inspect live coordinates, interactive route polylines, estimated arrival, and 5-stage progress.
+              </p>
+              <a href="/tracking" class="btn btn-primary btn-sm">Launch Tracking Page →</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Live High-Priority Dispatch Feed</h3>
+                <div class="card-subtitle">Click Track on any shipment to open its independent map view</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-jump="orders">Manage All Orders</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Corridor</th>
+                    <th>Stage</th>
+                    <th>AI ETA</th>
+                    <th>Delay Risk</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="homeFeedBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. DASHBOARD PAGE -->
+        <section id="page-dashboard" class="page-section {% if initial_page == 'dashboard' %}active{% endif %}">
+          <div class="page-header">
+            <div>
+              <h2>Operations &amp; AI Prediction Dashboard</h2>
+              <p>Real-time shipment KPIs, delivery performance trends, and machine learning confidence telemetry.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" data-jump="prediction">Simulate ETA</button>
+              <button class="btn btn-primary" id="openNewOrderBtn">+ New Order</button>
+            </div>
+          </div>
+
+          <!-- 4 Required KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Orders</span>
+                <div class="kpi-icon navy">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiTotal">0</div>
+              <div class="kpi-trend trend-purple">+12.4% vs last week</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Active Deliveries</span>
+                <div class="kpi-icon purple">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiActive">0</div>
+              <div class="kpi-trend trend-purple">Live GPS telemetry active</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Delivered Orders</span>
+                <div class="kpi-icon green">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiDelivered">0</div>
+              <div class="kpi-trend trend-up" id="kpiOnTimeTrend">On-time SLA rate</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Delayed Orders</span>
+                <div class="kpi-icon red">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiDelayed">0</div>
+              <div class="kpi-trend trend-warn">AI reroute recommended</div>
+            </div>
+          </div>
+
+          <!-- Delivery Performance Charts & Prediction Analytics -->
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Delivery Performance &amp; SLA Trend</h3>
+                  <div class="card-subtitle">7-day On-Time vs Delayed volume with AI prediction accuracy (%)</div>
+                </div>
+                <span class="badge badge-purple">Weekly Telemetry</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="perfTrendChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Prediction Analytics</h3>
+                  <div class="card-subtitle">Live ML delay risk &amp; confidence breakdown</div>
+                </div>
+              </div>
+              <div class="chart-box-sm" style="height:175px;margin-bottom:14px;">
+                <canvas id="riskDonutChart"></canvas>
+              </div>
+              <div class="prediction-insight-list">
+                <div class="insight-row">
+                  <div class="insight-head">
+                    <span>Mean AI Confidence</span>
+                    <span class="mono" id="dashAvgConf">94.8%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="dashConfBar" style="width:94.8%"></div>
+                  </div>
+                </div>
+                <div class="insight-row">
+                  <div class="insight-head">
+                    <span>On-Time Fulfillment Rate</span>
+                    <span class="mono" id="dashOnTime">77.8%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="dashOnTimeBar" style="width:77.8%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Orders Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Recent Orders</h3>
+                <div class="card-subtitle">Latest tracked shipments with AI ETA and direct tracking links</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" data-jump="orders">View Full Ledger →</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Origin → Destination</th>
+                    <th>Carrier</th>
+                    <th>Status</th>
+                    <th>Predicted ETA</th>
+                    <th>Risk Score</th>
+                    <th>Track</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrdersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ORDERS PAGE -->
+        <section id="page-orders" class="page-section {% if initial_page == 'orders' %}active{% endif %}">
+          <div class="page-header">
+            <div>
+              <h2>Orders Management</h2>
+              <p>Search, filter, update shipment stages, and create new AI-scored delivery orders.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+              <button class="btn btn-primary" id="openNewOrderBtn2">+ Create Order</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-toolbar">
+              <div class="filter-group">
+                <input id="orderSearchInput" type="text" class="input-control" placeholder="Search Order ID, customer, city..." style="min-width:240px;" />
+                <select id="orderStageFilter" class="select-control">
+                  <option value="All">All Stages</option>
+                  {% for s in stages %}
+                  <option value="{{ s }}">{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <select id="orderRiskFilter" class="select-control">
+                  <option value="All">All Risk Levels</option>
+                  <option value="Low">Low Risk</option>
+                  <option value="Medium">Medium Risk</option>
+                  <option value="High">High Risk</option>
+                </select>
+              </div>
+              <div style="font-size:13px;color:var(--text-muted);font-weight:600;" id="ordersResultMeta">Showing 0 orders</div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Dist.</th>
+                    <th>Stage</th>
+                    <th>Risk</th>
+                    <th>Update</th>
+                    <th>Track</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ANALYTICS PAGE -->
+        <section id="page-analytics" class="page-section {% if initial_page == 'analytics' %}active{% endif %}">
+          <div class="page-header">
+            <div>
+              <h2>Delivery &amp; Model Analytics</h2>
+              <p>Deep operational benchmarks, carrier SLA comparison, and ML regression accuracy metrics.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Model MAE (Hours)</div>
+              <div class="kpi-value mono" id="metricMae">1.18h</div>
+              <div class="kpi-trend trend-up">Mean Absolute Error</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Model RMSE</div>
+              <div class="kpi-value mono" id="metricRmse">1.64h</div>
+              <div class="kpi-trend trend-purple">Root Mean Square Error</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">R² Validation Score</div>
+              <div class="kpi-value mono" id="metricR2">0.942</div>
+              <div class="kpi-trend trend-up">Out-of-sample holdout</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Delay Classifier F1</div>
+              <div class="kpi-value mono" id="metricF1">0.931</div>
+              <div class="kpi-trend trend-purple">Precision-Recall harmonic</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Predicted vs Actual Transit Time</h3>
+                  <div class="card-subtitle">Average delivery hours across dispatch time slots</div>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="hourlyCompareChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Shipment Volume by Origin Hub</h3>
+                  <div class="card-subtitle">Active load distribution across logistics hubs</div>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="hubVolumeChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Carrier SLA &amp; Prediction Confidence Matrix</h3>
+                <div class="card-subtitle">Comparative reliability across partner fleets</div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Carrier Partner</th>
+                    <th>Total Shipments</th>
+                    <th>On-Time SLA %</th>
+                    <th>Delayed Count</th>
+                    <th>Avg AI Confidence</th>
+                  </tr>
+                </thead>
+                <tbody id="carrierStatsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. PREDICTION PAGE -->
+        <section id="page-prediction" class="page-section {% if initial_page == 'prediction' %}active{% endif %}">
+          <div class="page-header">
+            <div>
+              <h2>AI Smart Delivery ETA &amp; Delay Predictor</h2>
+              <p>Simulate shipment parameters to forecast arrival time, delay probability, and feature attributions.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Shipment Simulation Parameters</h3>
+                  <div class="card-subtitle">Powered by Flask backend ML scoring endpoint</div>
+                </div>
+                <span class="badge badge-purple">XGBoost-RouteNet</span>
+              </div>
+
+              <form id="predictionForm" class="form-grid">
+                <div class="form-field">
+                  <label for="predOrigin">Origin Hub</label>
+                  <select id="predOrigin" class="select-control">
+                    {% for h in hubs %}
+                    <option value="{{ h }}">{{ h }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="predDest">Destination City</label>
+                  <select id="predDest" class="select-control">
+                    {% for d in destinations %}
+                    <option value="{{ d }}">{{ d }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="predCarrier">Carrier Tier</label>
+                  <select id="predCarrier" class="select-control">
+                    <option value="SwiftAir Express">SwiftAir Express</option>
+                    <option value="BlueDart Prime">BlueDart Prime</option>
+                    <option value="XpressBees Pro">XpressBees Pro</option>
+                    <option value="Delhivery Freight">Delhivery Freight</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="predWeather">Weather Condition</label>
+                  <select id="predWeather" class="select-control">
+                    <option value="Clear">Clear</option>
+                    <option value="Cloudy">Cloudy</option>
+                    <option value="Light Rain">Light Rain</option>
+                    <option value="Heavy Rain">Heavy Rain</option>
+                    <option value="Fog / Haze">Fog / Haze</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="predTraffic">Traffic Congestion</label>
+                  <select id="predTraffic" class="select-control">
+                    <option value="Low">Low</option>
+                    <option value="Moderate" selected>Moderate</option>
+                    <option value="High">High</option>
+                    <option value="Traffic Surge">Traffic Surge</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="predWeight">Payload Weight (kg)</label>
+                  <input id="predWeight" type="number" step="0.5" min="0.5" max="100" value="4.0" class="input-control" />
+                </div>
+                <div class="form-field">
+                  <label for="predHour">Dispatch Hour (0-23)</label>
+                  <input id="predHour" type="number" min="0" max="23" value="18" class="input-control" />
+                </div>
+                <div class="form-field">
+                  <label for="predDistance">Override Distance km (optional)</label>
+                  <input id="predDistance" type="number" min="0" step="0.5" placeholder="Auto from GPS hubs" class="input-control" />
+                </div>
+                <div class="form-field" style="grid-column:1/-1;margin-top:6px;">
+                  <button type="submit" class="btn btn-primary" style="width:100%;height:44px;">Run Smart ETA &amp; Risk Prediction</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Prediction Output &amp; Feature Attribution</h3>
+                  <div class="card-subtitle" id="predArrivalSub">Estimated arrival &amp; risk telemetry</div>
+                </div>
+                <span class="badge badge-info" id="predRiskBadge">Ready</span>
+              </div>
+
+              <div class="prediction-result-hero">
+                <div>
+                  <div class="pred-metric-lbl">Predicted ETA</div>
+                  <div class="pred-metric-val" id="predEtaVal">-- hrs</div>
+                </div>
+                <div>
+                  <div class="pred-metric-lbl">Delay Risk</div>
+                  <div class="pred-metric-val" id="predRiskVal">--%</div>
+                </div>
+                <div>
+                  <div class="pred-metric-lbl">AI Confidence</div>
+                  <div class="pred-metric-val" id="predConfVal">--%</div>
+                </div>
+              </div>
+
+              <div class="insight-row" style="margin-bottom:16px;">
+                <div class="insight-head">
+                  <span>AI Optimization Recommendation</span>
+                  <span class="mono" id="predSavedKm">0 km saved</span>
+                </div>
+                <div style="font-size:13px;color:var(--navy-700);" id="predRecAction">
+                  Run a prediction to inspect route optimization recommendations.
+                </div>
+              </div>
+
+              <div class="chart-box-sm">
+                <canvas id="featureImpactChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Recent Prediction Runs</h3>
+                <div class="card-subtitle">Audit log of simulated and live dispatch predictions</div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Run ID</th>
+                    <th>Corridor</th>
+                    <th>Distance</th>
+                    <th>Predicted ETA</th>
+                    <th>Delay Risk</th>
+                    <th>Confidence</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="predictionHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. SETTINGS PAGE -->
+        <section id="page-settings" class="page-section {% if initial_page == 'settings' %}active{% endif %}">
+          <div class="page-header">
+            <div>
+              <h2>Platform &amp; AI Model Settings</h2>
+              <p>Configure forecasting thresholds, automated route re-optimization, and alert channels.</p>
+            </div>
+            <button class="btn btn-primary" id="saveSettingsBtn">Save Configuration</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">AI Forecasting Engine</h3>
+                  <div class="card-subtitle">Model selection and SLA guardrails</div>
+                </div>
+              </div>
+              <div class="form-field" style="margin-bottom:14px;">
+                <label for="setWorkspaceName">Workspace Name</label>
+                <input id="setWorkspaceName" type="text" class="input-control" value="Lakshmi Smart Delivery AI" />
+              </div>
+              <div class="form-field" style="margin-bottom:14px;">
+                <label for="setModelVersion">Active Prediction Model</label>
+                <select id="setModelVersion" class="select-control">
+                  <option value="XGBoost-RouteNet v2.4 (Ensemble)">XGBoost-RouteNet v2.4 (Ensemble)</option>
+                  <option value="LightGBM FastETA v2.1">LightGBM FastETA v2.1</option>
+                  <option value="Temporal Graph Neural Net v3.0-beta">Temporal Graph Neural Net v3.0-beta</option>
+                </select>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="setSlaHours">SLA Threshold (Hours)</label>
+                  <input id="setSlaHours" type="number" class="input-control" value="36" />
+                </div>
+                <div class="form-field">
+                  <label for="setRiskThreshold">Delay Alert Trigger (%)</label>
+                  <input id="setRiskThreshold" type="number" class="input-control" value="65" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Automation &amp; Telemetry Feeds</h3>
+                  <div class="card-subtitle">Control real-time feeds and customer notifications</div>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">Auto-Reoptimize High-Risk Routes</div>
+                  <div style="font-size:12.5px;color:var(--text-muted);">Automatically trigger nearest-neighbor rerouting when delay risk exceeds threshold.</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="setAutoReroute" checked /><span class="slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">Live Weather Telemetry</div>
+                  <div style="font-size:12.5px;color:var(--text-muted);">Ingest precipitation &amp; visibility data into ETA inference.</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="setWeatherFeed" checked /><span class="slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">Real-Time Traffic Congestion Feed</div>
+                  <div style="font-size:12.5px;color:var(--text-muted);">Adjust corridor transit speeds using highway bottleneck telemetry.</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="setTrafficFeed" checked /><span class="slider"></span></label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">Proactive Delay Email &amp; Webhook Alerts</div>
+                  <div style="font-size:12.5px;color:var(--text-muted);">Notify dispatch managers when shipments cross high-risk thresholds.</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="setEmailAlerts" checked /><span class="slider"></span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Order Modal -->
+  <div id="newOrderModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Create Smart Delivery Order</h3>
+          <div class="card-subtitle">AI automatically calculates ETA, route waypoints &amp; delay risk</div>
+        </div>
+        <button id="closeOrderModalBtn" class="icon-btn" style="width:32px;height:32px;">✕</button>
+      </div>
+      <form id="newOrderForm" class="form-grid">
+        <div class="form-field" style="grid-column:1/-1;">
+          <label for="newCustomer">Customer Name</label>
+          <input id="newCustomer" type="text" required class="input-control" placeholder="e.g., Madhavan Srinivasan" />
+        </div>
+        <div class="form-field">
+          <label for="newOrigin">Origin Hub</label>
+          <select id="newOrigin" class="select-control">
+            {% for h in hubs %}
+            <option value="{{ h }}">{{ h }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="newDest">Destination</label>
+          <select id="newDest" class="select-control">
+            {% for d in destinations %}
+            <option value="{{ d }}">{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="newCarrier">Carrier</label>
+          <select id="newCarrier" class="select-control">
+            <option value="SwiftAir Express">SwiftAir Express</option>
+            <option value="BlueDart Prime">BlueDart Prime</option>
+            <option value="XpressBees Pro">XpressBees Pro</option>
+            <option value="Delhivery Freight">Delhivery Freight</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="newWeather">Weather Condition</label>
+          <select id="newWeather" class="select-control">
+            <option value="Clear">Clear</option>
+            <option value="Cloudy">Cloudy</option>
+            <option value="Light Rain">Light Rain</option>
+            <option value="Heavy Rain">Heavy Rain</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="newWeight">Weight (kg)</label>
+          <input id="newWeight" type="number" step="0.5" min="0.5" value="2.5" class="input-control" />
+        </div>
+        <div class="form-field">
+          <label for="newStage">Initial Stage</label>
+          <select id="newStage" class="select-control">
+            {% for s in stages %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-field" style="grid-column:1/-1;margin-top:8px;">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create &amp; Score Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shipment Tracking — Lakshmi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="tracking-body" data-initial-order="{{ initial_order_id }}">
+  <!-- Independent Tracking Top Header -->
+  <header class="tracking-header">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="brand-icon" style="width:36px;height:36px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Lakshmi Tracking</div>
+        <div class="brand-sub">Smart Delivery AI Portal</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <a href="/dashboard" class="btn btn-secondary btn-sm">← Back to Dashboard</a>
+      <a href="/orders" class="btn btn-primary btn-sm">All Orders</a>
+    </div>
+  </header>
+
+  <main class="tracking-container">
+    <!-- Order ID Search Hero -->
+    <section class="tracking-search-card">
+      <div class="hero-eyebrow" style="margin-bottom:8px;">🛰️ Real-Time GPS &amp; AI ETA Telemetry</div>
+      <h1 style="margin:0;font-size:26px;font-weight:800;letter-spacing:-0.02em;">Track Your Delivery by Order ID</h1>
+      <p style="margin:6px 0 0;color:rgba(255,255,255,0.8);font-size:14px;">
+        Enter any shipment ID to view live route coordinates, estimated delivery time, and 5-stage fulfillment progress.
+      </p>
+
+      <form id="trackingSearchForm" class="tracking-search-bar">
+        <input id="trackingOrderInput" type="text" placeholder="Enter Order ID (e.g., ORD-1042)" value="{{ initial_order_id }}" required />
+        <button type="submit" class="btn-hero-light">Track Shipment</button>
+      </form>
+
+      <div class="sample-chips">
+        <span style="font-size:12px;color:rgba(255,255,255,0.75);font-weight:600;">Quick Lookup:</span>
+        {% for oid in sample_order_ids %}
+        <button type="button" class="sample-chip" data-order="{{ oid }}">{{ oid }}</button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Error Notice -->
+    <div id="trackingErrorBox" class="card" style="display:none;border-color:#fecaca;background:#fef2f2;color:#b91c1c;margin-bottom:20px;"></div>
+
+    <!-- Tracking Result Container -->
+    <div id="trackingResultPanel">
+      <!-- Top Summary Metrics -->
+      <div class="kpi-grid" style="margin-bottom:20px;">
+        <div class="kpi-card">
+          <div class="kpi-label">Order ID &amp; Customer</div>
+          <div class="kpi-value mono" id="trkOrderId" style="font-size:22px;">--</div>
+          <div class="kpi-trend trend-purple" id="trkCustomer">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Delivery Status</div>
+          <div style="margin-top:8px;" id="trkStatusBadge">--</div>
+          <div class="kpi-trend" style="color:var(--text-muted);" id="trkCarrier">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Estimated Delivery Time</div>
+          <div class="kpi-value" id="trkEta" style="font-size:19px;">--</div>
+          <div class="kpi-trend trend-up" id="trkConfidence">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Delivery Location</div>
+          <div class="kpi-value" id="trkLocation" style="font-size:19px;">--</div>
+          <div class="kpi-trend trend-purple" id="trkDistance">--</div>
+        </div>
+      </div>
+
+      <!-- 5-Stage Progress Stepper -->
+      <div class="card" style="margin-bottom:22px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Order Progress Pipeline</h2>
+            <div class="card-subtitle">Order Placed → Processing → Shipped → Out for Delivery → Delivered</div>
+          </div>
+          <span class="badge badge-purple" id="trkRiskBadge">--</span>
+        </div>
+        <div id="stepperContainer" class="stepper-wrap"></div>
+      </div>
+
+      <!-- Route Map & Timeline Split -->
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Delivery Route Map</h2>
+              <div class="card-subtitle" id="trkCorridorLabel">Origin Hub → Live Position → Destination</div>
+            </div>
+            <span class="badge badge-info" id="trkWeatherBadge">Weather: Clear</span>
+          </div>
+          <div id="tracking-map"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Shipment Checkpoint Log</h2>
+              <div class="card-subtitle">Timestamped stage telemetry</div>
+            </div>
+          </div>
+          <div id="timelineLog" class="prediction-insight-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/tracking.js') }}"></script>
+</body>
+</html>
